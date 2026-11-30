@@ -7,6 +7,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useStore } from "@/components/store/store-provider";
 import { formatMoney } from "@/lib/format";
 import { siteConfig } from "@/lib/site-config";
+import { CartSuggestions } from "@/components/store/cart-suggestions";
 
 export function CartDrawer() {
   const { panel, closePanel, lines, subtotal, count, setQuantity, removeItem } = useStore();
@@ -19,8 +20,9 @@ export function CartDrawer() {
   const remaining = Math.max(threshold - subtotal, 0);
   const progress = Math.min((subtotal / threshold) * 100, 100);
 
-  const footer = lines.length ? (
-    <div className="space-y-4">
+  // El resumen va dentro del área con scroll para que debajo se vean los productos sugeridos.
+  const summary = (
+    <div className="mt-2 space-y-4 rounded-xl bg-surface p-4">
       <div className="flex items-center justify-between text-base">
         <span className="text-muted">Subtotal</span>
         <span className="text-lg font-bold">{fmt(subtotal)}</span>
@@ -30,10 +32,10 @@ export function CartDrawer() {
       </Link>
       <p className="text-center text-xs text-muted">Paga con depósito o transferencia bancaria. Precios y existencias se confirman al finalizar.</p>
     </div>
-  ) : undefined;
+  );
 
   return (
-    <Sheet open={panel === "cart"} onClose={close} title={`Tu carrito (${count})`} side="right" footer={footer}>
+    <Sheet open={panel === "cart"} onClose={close} title={`Tu carrito (${count})`} side="right">
       {lines.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center py-10 text-center">
           <ShoppingBag aria-hidden className="size-12 text-primary" />
@@ -95,6 +97,8 @@ export function CartDrawer() {
               </li>
             ))}
           </ul>
+          {summary}
+          <CartSuggestions lines={lines} onNavigate={close} />
         </>
       )}
     </Sheet>

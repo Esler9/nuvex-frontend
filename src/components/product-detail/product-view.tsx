@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Bell, Check, Landmark, ShoppingCart, Truck } from "lucide-react";
+import { ArrowRight, Bell, Check, Landmark, ShoppingCart, Truck } from "lucide-react";
 import type { CardVariant, Product, ProductOption, ProductOptions } from "@/types/content";
 import { useStore } from "@/components/store/store-provider";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -48,7 +48,7 @@ function withOption(product: Product, option: ProductOption | null): Product {
 const stockTone = { ok: "text-success", low: "text-accent-text", out: "text-muted" };
 
 export function ProductView({ product, options, style, video, delivery, children }: Props) {
-  const { addItem, subtotal } = useStore();
+  const { addItem, subtotal, lines, openPanel } = useStore();
   const [selectedId, setSelectedId] = useState<number | null>(options?.defaultId ?? null);
   const [toast, setToast] = useState(false);
 
@@ -69,7 +69,11 @@ export function ProductView({ product, options, style, video, delivery, children
   const remaining = Math.max(threshold - withThis, 0);
   const progress = Math.min((withThis / threshold) * 100, 100);
 
-  function buy() {
+  /** Esta opción del producto ya está en el carrito: la barra inferior pasa a "Ir al pago". */
+  const inCart = lines.some((l) => l.id === view.id);
+
+  /** Botón de arriba: solo agrega y avisa. */
+  function addToCart() {
     if (!stock.inStock) return;
     if (addItem({ ...view, name: displayName }, product.id)) {
       setToast(true);
@@ -77,15 +81,34 @@ export function ProductView({ product, options, style, video, delivery, children
     }
   }
 
+  /** Barra inferior sin haber agregado antes: agrega y abre el carrito. */
+  function buyNow() {
+    if (!stock.inStock) return;
+    if (addItem({ ...view, name: displayName }, product.id)) openPanel("cart");
+  }
+
+  const ctaClass = "flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent font-bold text-accent-foreground transition-colors hover:bg-accent-strong";
+
   const buyButton = (size: "bar" | "full") =>
     stock.inStock ? (
-      <button
-        type="button"
-        onClick={buy}
-        className={`flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent font-bold text-accent-foreground transition-colors hover:bg-accent-strong ${size === "full" ? "w-full text-lg" : "px-5"}`}
-      >
-        <ShoppingCart aria-hidden className="size-5" /> Comprar
-      </button>
+      size === "full" ? (
+        <button type="button" onClick={addToCart} className={`${ctaClass} w-full text-lg`}>
+          <ShoppingCart aria-hidden className="size-5" /> Agregar al carrito
+        </button>
+      ) : inCart ? (
+        <Link href="/orden-de-compra" className={`${ctaClass} group overflow-hidden px-5`}>
+          {/* key: al cambiar de estado el contenido entra con animación */}
+          <span key="pay" className="cta-swap flex items-center gap-2">
+            Ir al pago <ArrowRight aria-hidden className="cta-nudge size-5 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
+      ) : (
+        <button type="button" onClick={buyNow} className={`${ctaClass} overflow-hidden px-5`}>
+          <span key="buy" className="flex items-center gap-2">
+            <ShoppingCart aria-hidden className="size-5" /> Comprar
+          </span>
+        </button>
+      )
     ) : (
       <span aria-disabled="true" className={`flex min-h-12 items-center justify-center rounded-lg bg-border font-semibold text-muted ${size === "full" ? "w-full" : "px-4 text-sm"}`}>
         Producto agotado

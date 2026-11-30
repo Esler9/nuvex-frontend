@@ -172,3 +172,11 @@ html[data-vt="off"]::view-transition-group(*),html[data-vt="off"]::view-transiti
 @keyframes discover-pulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.25);opacity:0}}
 @media (prefers-reduced-motion:no-preference){.discover-pulse{animation:discover-pulse 2.4s ease-in-out infinite}}
 @media (prefers-reduced-motion:reduce){.discover-pulse{display:none}}
+
+/* Barra de compra: "Comprar" cambia a "Ir al pago" deslizándose desde abajo; la flecha invita a avanzar */
+@keyframes cta-swap{from{opacity:0;transform:translateY(110%)}}
+@keyframes cta-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:no-preference){
+  .cta-swap{animation:cta-swap .35s ease-out}
+  .cta-nudge{animation:cta-nudge 1s ease-in-out .35s 3}
+}
