@@ -16,6 +16,11 @@
   --accent-foreground:#1a1a1a; /* texto sobre naranja (blanco no cumple AA) */
   --accent-text:#c2410c;     /* naranja oscuro para texto */
   --accent-soft:#fff1e8;
+  --announcement:#b91c1c;    /* franja superior de anuncios (rojo) */
+  --announcement-foreground:#ffffff; /* texto de la franja (contraste AA sobre el rojo) */
+  --promo:#b91c1c;           /* rojo: banner publicitario del inicio */
+  --promo-strong:#7f1d1d;    /* rojo oscuro: degradado y texto sobre blanco */
+  --promo-soft:#fde8e8;      /* rosa claro: etiquetas sobre el rojo */
   --whatsapp:#0f7a3f;
   --whatsapp-bright:#25d366; /* verde WhatsApp de marca: fondo del botón del footer */
   --image-well:#eef0f3;      /* fondo gris de imagen (tarjeta variante 2) */
@@ -53,6 +58,11 @@
   --color-accent-foreground:var(--accent-foreground);
   --color-accent-text:var(--accent-text);
   --color-accent-soft:var(--accent-soft);
+  --color-announcement:var(--announcement);
+  --color-announcement-foreground:var(--announcement-foreground);
+  --color-promo:var(--promo);
+  --color-promo-strong:var(--promo-strong);
+  --color-promo-soft:var(--promo-soft);
   --color-whatsapp:var(--whatsapp);
   --color-whatsapp-bright:var(--whatsapp-bright);
   --color-image-well:var(--image-well);
@@ -105,6 +115,10 @@ html:has(dialog[open]){overflow:hidden}
   .sheet-center[open]{animation:sheet-center .2s ease-out}
   dialog[open]::backdrop{animation:backdrop-in .25s ease-out}
 }
+
+/* Franja de anuncios: cada mensaje entra de arriba hacia abajo */
+@keyframes announce-in{from{opacity:0;transform:translateY(-100%)}}
+@media (prefers-reduced-motion:no-preference){.announce-in{animation:announce-in .35s ease-out}}
 
 /* Tiras deslizables */
 .no-scrollbar{scrollbar-width:none}

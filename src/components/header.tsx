@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
+import { AnnouncementRotator } from "@/components/announcement-rotator";
 import { AccountButton, CartButton, FavoritesButton, MenuButton } from "@/components/store/header-actions";
 
 export function AnnouncementBar() {
   return (
-    <div className="overflow-hidden text-ellipsis whitespace-nowrap bg-accent-soft px-4 py-2 text-center text-xs font-semibold text-accent-text sm:text-sm">
-      {/* Siempre en una línea: debajo de 420px se usa la versión corta. */}
-      <span className="hidden min-[420px]:inline">{siteConfig.announcement.full}</span>
-      <span className="min-[420px]:hidden">{siteConfig.announcement.short}</span>
+    <div className="overflow-hidden bg-announcement px-4 py-2 text-center text-xs font-semibold text-announcement-foreground sm:text-sm">
+      <AnnouncementRotator messages={siteConfig.announcements} />
     </div>
   );
 }
@@ -19,14 +18,14 @@ function SearchForm({ id, className = "" }: { id: string; className?: string }) 
       <label htmlFor={id} className="sr-only">
         Buscar productos
       </label>
-      <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
+      <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-foreground" />
       <input
         id={id}
         name="q"
         type="search"
         maxLength={100}
         placeholder="Buscar productos..."
-        className="min-h-11 w-full rounded-lg border border-border bg-surface pl-12 pr-4 text-base text-foreground placeholder:text-muted focus:border-primary focus:bg-card"
+        className="min-h-11 w-full rounded-lg border border-foreground bg-surface pl-12 pr-4 text-base text-foreground placeholder:text-muted focus:border-primary focus:bg-card"
       />
     </form>
   );

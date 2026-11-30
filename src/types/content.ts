@@ -119,6 +119,18 @@ export type CartLine = {
   categories?: string[];
 };
 
+/** Banner publicitario rectangular del inicio (entre categorías). */
+export type PromoBanner = {
+  eyebrow: string;
+  title: string;
+  text: string;
+  cta: { label: string; href: string };
+  /** Ícono decorativo mientras no haya imagen real. */
+  icon: "truck" | "charger" | "smartphone";
+  /** Reemplaza el ícono con una imagen real: ruta en /public o URL. */
+  image?: { src: string; alt: string };
+};
+
 export type HeroSlide = {
   id: string;
   eyebrow: string;

@@ -1,15 +1,23 @@
-import type { CardVariant, DiscoverCategory, HeroSlide } from "@/types/content";
+import type { CardVariant, DiscoverCategory, HeroSlide, PromoBanner } from "@/types/content";
 
 /**
  * Ajustes editables de la tienda. Los textos marcados como "ejemplo" son
  * placeholders: reemplázalos por los datos reales antes de publicar.
  */
+const FREE_SHIPPING_THRESHOLD = 35000;
+
 export const siteConfig = {
   name: process.env.NEXT_PUBLIC_STORE_NAME || "Nuvex",
-  /** Barra superior. `short` se muestra en pantallas muy angostas para que quepa en una sola línea. */
-  announcement: { full: "Tienda en preparación · Muy pronto podrás comprar en línea", short: "Tienda en preparación · Muy pronto" },
   /** Monto para envío gratis en centavos (Q350.00). Debe coincidir con la regla de envío en WooCommerce. */
-  freeShippingThreshold: 35000,
+  freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+  /**
+   * Barra superior: los mensajes rotan cada 3 segundos. `short` se muestra en pantallas muy
+   * angostas para que quepa en una sola línea.
+   */
+  announcements: [
+    { full: "Tienda en preparación · Muy pronto podrás comprar en línea", short: "Tienda en preparación · Muy pronto" },
+    { full: `Envío gratis en tu compra a partir de Q${FREE_SHIPPING_THRESHOLD / 100}`, short: `Envío gratis desde Q${FREE_SHIPPING_THRESHOLD / 100}` },
+  ],
   /** Solo dígitos con código de país, p. ej. 50212345678. */
   whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, ""),
   address: "Barrio El Paraíso, El Chal, Petén",
@@ -35,6 +43,20 @@ export const siteConfig = {
     { title: "Accesorios Samsung", slug: "accesorios-samsung", cardVariant: 2 },
     { title: "Adaptadores, memorias y más", slug: "adaptadores-memorias", cardVariant: 1 },
   ] satisfies Array<{ title: string; slug: string; cardVariant: CardVariant }>,
+  /**
+   * Banner publicitario entre las categorías del inicio. Aparece después de la sección cuyo slug
+   * indica `afterSection`. Pon enabled: false para ocultarlo. No anuncies descuentos que no existan
+   * en WooCommerce.
+   */
+  midBanner: {
+    enabled: true,
+    afterSection: "accesorios-samsung",
+    eyebrow: "Promoción",
+    title: `Envío gratis desde Q${FREE_SHIPPING_THRESHOLD / 100}`,
+    text: "Arma tu combo de protector, funda y cargador y recíbelo sin costo de envío.",
+    cta: { label: "Ver productos", href: "/productos" },
+    icon: "truck",
+  } satisfies PromoBanner & { enabled: boolean; afterSection: string },
   /** Etiqueta "Envío rápido" en tarjetas de productos disponibles. Pon enabled: false para ocultarla. */
   fastShipping: { enabled: true, label: "Envío rápido" },
   /** Slug de la etiqueta de producto en WooCommerce que marca "Envío gratis". */

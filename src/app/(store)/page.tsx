@@ -5,6 +5,10 @@ import { DiscoverCategories } from "@/components/discover-categories";
 import { siteConfig } from "@/lib/site-config";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { ProductRail } from "@/components/product-rail";
+import { PromoBanner } from "@/components/promo-banner";
+import { Fragment } from "react";
+
+const { midBanner } = siteConfig;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -26,7 +30,10 @@ export default async function HomePage() {
         )}
         <div className="mt-8 space-y-10 sm:space-y-12">
           {sections.map((section) => (
-            <ProductRail key={section.slug} section={section} />
+            <Fragment key={section.slug}>
+              <ProductRail section={section} />
+              {midBanner.enabled && section.slug === midBanner.afterSection && <PromoBanner banner={midBanner} />}
+            </Fragment>
           ))}
         </div>
         <div className="mt-12">
