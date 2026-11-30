@@ -20,6 +20,7 @@ export function SiteFooter() {
         <div>
           <p className="text-2xl font-black tracking-tight">
             {siteConfig.name.toUpperCase()}
+            {siteConfig.logoSuffix && <span className="ml-1.5 text-lg font-semibold tracking-normal text-white/70">{siteConfig.logoSuffix}</span>}
             <span className="text-primary">.</span>
           </p>
           <address className="mt-4 flex gap-2 text-sm not-italic text-white">

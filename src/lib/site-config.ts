@@ -8,16 +8,19 @@ const FREE_SHIPPING_THRESHOLD = 35000;
 
 export const siteConfig = {
   name: process.env.NEXT_PUBLIC_STORE_NAME || "Nuvex",
+  /** Palabra que acompaña al nombre en el logo de texto ("NUVEX Store"). Déjala vacía para ocultarla. */
+  logoSuffix: "Store",
   /** Monto para envío gratis en centavos (Q350.00). Debe coincidir con la regla de envío en WooCommerce. */
   freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
   /**
    * Barra superior: los mensajes rotan cada 3 segundos. `short` se muestra en pantallas muy
-   * angostas para que quepa en una sola línea.
+   * angostas para que quepa en una sola línea. `icon` (opcional) muestra un ícono animado.
    */
   announcements: [
     { full: "Tienda en preparación · Muy pronto podrás comprar en línea", short: "Tienda en preparación · Muy pronto" },
-    { full: `Envío gratis en tu compra a partir de Q${FREE_SHIPPING_THRESHOLD / 100}`, short: `Envío gratis desde Q${FREE_SHIPPING_THRESHOLD / 100}` },
-  ],
+    { full: `Envío gratis en tu compra a partir de Q${FREE_SHIPPING_THRESHOLD / 100}`, short: `Envío gratis desde Q${FREE_SHIPPING_THRESHOLD / 100}`, icon: "truck" },
+    { full: "Compra ahorita y te lo enviamos mañana", short: "Compra ahorita, te lo enviamos mañana", icon: "cart" },
+  ] satisfies Array<{ full: string; short: string; icon?: "truck" | "cart" }>,
   /** Solo dígitos con código de país, p. ej. 50212345678. */
   whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, ""),
   address: "Barrio El Paraíso, El Chal, Petén",

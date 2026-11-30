@@ -118,7 +118,13 @@ html:has(dialog[open]){overflow:hidden}
 
 /* Franja de anuncios: cada mensaje entra de arriba hacia abajo */
 @keyframes announce-in{from{opacity:0;transform:translateY(-100%)}}
-@media (prefers-reduced-motion:no-preference){.announce-in{animation:announce-in .35s ease-out}}
+/* El carrito o el camión llega rodando desde la izquierda y luego avanza con un pequeño rebote */
+@keyframes announce-ride-in{from{transform:translateX(-24px);opacity:0}}
+@keyframes announce-ride{0%,100%{transform:translate(0,0)}25%{transform:translate(1px,-1.5px)}50%{transform:translate(2px,0)}75%{transform:translate(1px,-1px)}}
+@media (prefers-reduced-motion:no-preference){
+  .announce-in{animation:announce-in .35s ease-out}
+  .announce-ride{animation:announce-ride-in .5s ease-out,announce-ride .6s ease-in-out .5s infinite}
+}
 
 /* Tiras deslizables */
 .no-scrollbar{scrollbar-width:none}
@@ -161,3 +167,8 @@ body:has(.buy-bar){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}
 }
 html[data-vt="off"]::view-transition-group(*),html[data-vt="off"]::view-transition-old(*),html[data-vt="off"]::view-transition-new(*){animation:none !important}
+
+/* "Descubre más": halo naranja que respira detrás del ícono */
+@keyframes discover-pulse{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.25);opacity:0}}
+@media (prefers-reduced-motion:no-preference){.discover-pulse{animation:discover-pulse 2.4s ease-in-out infinite}}
+@media (prefers-reduced-motion:reduce){.discover-pulse{display:none}}

@@ -38,9 +38,12 @@ export function Header() {
         <div className="flex items-center gap-1">
           <MenuButton />
           {/* Placeholder del logo: reemplázalo por la imagen oficial de la marca. */}
-          <Link href="/" className="flex min-h-11 items-center pl-1 text-2xl font-black tracking-tight text-foreground" aria-label={`${siteConfig.name}, inicio`}>
-            {siteConfig.name.toUpperCase()}
-            <span className="text-primary">.</span>
+          <Link href="/" className="flex min-h-11 items-center pl-1 text-2xl font-black tracking-tight text-foreground" aria-label={`${[siteConfig.name, siteConfig.logoSuffix].filter(Boolean).join(" ")}, inicio`}>
+            <span className="whitespace-nowrap">
+              {siteConfig.name.toUpperCase()}
+              {siteConfig.logoSuffix && <span className="ml-1.5 text-base font-semibold tracking-normal text-muted sm:text-lg">{siteConfig.logoSuffix}</span>}
+              <span className="text-primary">.</span>
+            </span>
           </Link>
         </div>
         <SearchForm id="search-desktop" className="mx-auto hidden w-full max-w-xl md:block" />
