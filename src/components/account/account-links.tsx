@@ -15,7 +15,7 @@ const items = [
   { href: "/mi-cuenta/favoritos", label: "Favoritos", Icon: Heart },
 ] as const;
 
-const rowClass = "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left font-medium transition-colors hover:bg-surface";
+const rowClass = "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium text-foreground transition-colors hover:bg-surface";
 
 /** Opciones de "Mi cuenta". Sin sesión, cada una abre el inicio de sesión. */
 export function AccountLinks({ onNavigate }: { onNavigate?: () => void }) {
@@ -28,7 +28,7 @@ export function AccountLinks({ onNavigate }: { onNavigate?: () => void }) {
       {visible.map(({ href, label, Icon, ...rest }) => {
         const content = (
           <>
-            <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
+            <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-strong">
               <Icon className="size-4" strokeWidth={1.75} />
             </span>
             <span className="flex-1">{label}</span>
