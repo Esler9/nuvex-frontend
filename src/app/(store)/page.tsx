@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { PageTransition } from "@/components/page-transition";
-import { getDiscoverCategories, getHomeSections, isDemoCatalog } from "@/lib/api";
+import { getDiscountedProducts, getDiscoverCategories, getHomeSections, isDemoCatalog } from "@/lib/api";
+import { getActivePromotions } from "@/lib/server/orders";
+import { currentSeason } from "@/lib/seasons";
+import { SeasonalOffers } from "@/components/seasonal-offers";
 import { DiscoverCategories } from "@/components/discover-categories";
 import { siteConfig } from "@/lib/site-config";
 import { HeroCarousel } from "@/components/hero-carousel";
@@ -12,12 +15,21 @@ const { midBanner } = siteConfig;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
+/** Se vuelve a generar cada hora para que la sección de temporada cambie a tiempo. */
+export const revalidate = 3600;
+
 export default async function HomePage() {
-  const [sections, discover] = await Promise.all([getHomeSections(), getDiscoverCategories()]);
+  const season = currentSeason();
+  const [sections, discover, seasonal] = await Promise.all([
+    getHomeSections(),
+    getDiscoverCategories(),
+    season ? getActivePromotions().then((promos) => getDiscountedProducts(promos)) : Promise.resolve([]),
+  ]);
   return (
     <PageTransition>
       <h1 className="sr-only">{siteConfig.name}: accesorios para celulares en Guatemala</h1>
       <HeroCarousel slides={siteConfig.slides} />
+      {season && <SeasonalOffers season={season} products={seasonal} />}
 
       <section aria-labelledby="categorias" className="container-shell py-10 sm:py-14">
         <h2 id="categorias" className="text-2xl font-black tracking-tight sm:text-3xl">

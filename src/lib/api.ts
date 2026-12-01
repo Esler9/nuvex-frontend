@@ -1,7 +1,9 @@
 import type { Article, CardVariant, Category, DiscoverCategory, HomeSection, Product, ProductOption, ProductOptions, ProductReview, WpPage } from "@/types/content";
 import { siteConfig } from "@/lib/site-config";
 import { sampleByCategory, sampleComplementsFor, sampleProducts, sampleReviews, sampleSections, sampleVariations } from "@/lib/sample-catalog";
-import { parseCardVariant } from "@/lib/product-meta";
+import { discountPercent, parseCardVariant } from "@/lib/product-meta";
+import { isPromotionLive, promoView } from "@/lib/promotions";
+import type { Promotion } from "@/types/promotions";
 
 export { money } from "@/lib/format";
 
@@ -170,4 +172,40 @@ export async function getArticle(slug: string): Promise<Article | null> {
 export async function getPage(slug: string): Promise<WpPage | null> {
   const items = await request<WpPage[]>(wordpress + "/wp-json/wp/v2/pages?status=publish&slug=" + encodeURIComponent(slug) + "&_fields=id,slug,title,excerpt,content");
   return items?.[0] ?? null;
+}
+
+/**
+ * Productos con descuento real para la sección de temporada: en oferta en WooCommerce o con una
+ * promoción del panel vigente para cualquier cliente. Nunca inventa descuentos.
+ */
+export async function getDiscountedProducts(promotions: Promotion[], limit = 12): Promise<Product[]> {
+  const live = promotions.filter((p) => isPromotionLive(p) && !p.registeredOnly);
+  const hasDiscount = (p: Product) =>
+    p.is_in_stock !== false &&
+    (discountPercent(p) > 0 ||
+      Boolean(promoView(live, { ids: [p.id], categories: p.categories?.map((c) => c.slug) ?? [] }, Number(p.prices?.price ?? 0), false).applied));
+
+  if (isDemoCatalog) return sampleProducts.filter(hasDiscount).slice(0, limit);
+
+  const requests: Array<Promise<Product[] | null>> = [request<Product[]>(`${storeApi}/products?on_sale=true&per_page=20`)];
+  if (live.some((p) => p.scope === "all")) {
+    requests.push(request<Product[]>(`${storeApi}/products?per_page=20`));
+  } else {
+    const ids = [...new Set(live.filter((p) => p.scope === "products").flatMap((p) => p.productIds))].slice(0, 20);
+    if (ids.length) requests.push(request<Product[]>(`${storeApi}/products?include=${ids.join(",")}&per_page=20`));
+    const slugs = [...new Set(live.filter((p) => p.scope === "category").flatMap((p) => p.categorySlugs))].slice(0, 5);
+    for (const slug of slugs) requests.push(getProducts({ category: slug, perPage: 10 }));
+  }
+
+  const seen = new Set<number>();
+  const products: Product[] = [];
+  for (const list of await Promise.all(requests)) {
+    for (const p of list ?? []) {
+      if (!seen.has(p.id) && hasDiscount(p)) {
+        seen.add(p.id);
+        products.push(p);
+      }
+    }
+  }
+  return products.slice(0, limit);
 }
