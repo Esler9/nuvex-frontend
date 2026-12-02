@@ -1,4 +1,4 @@
-import type { CardVariant, DiscoverCategory, HeroSlide, PromoBanner } from "@/types/content";
+import type { CardVariant, DiscoverCategory, FeaturedTile, HeroSlide, PromoBanner } from "@/types/content";
 
 /**
  * Ajustes editables de la tienda. Los textos marcados como "ejemplo" son
@@ -51,6 +51,20 @@ export const siteConfig = {
    * indica `afterSection`. Pon enabled: false para ocultarlo. No anuncies descuentos que no existan
    * en WooCommerce.
    */
+  /**
+   * Cuadrícula publicitaria de 3 productos (1 grande + 2 apilados) entre las categorías del inicio.
+   * El primero es el grande. Aparece después de la sección cuyo slug indica `afterSection`.
+   * Si un producto no existe se omite; precio y existencia salen de WooCommerce.
+   */
+  featuredGrid: {
+    enabled: true,
+    afterSection: "accesorios-iphone",
+    tiles: [
+      { slug: "protector-acrilico-color-negro", eyebrow: "Destacado", title: "Protector acrílico", tagline: "Protección con estilo, en cuatro colores." },
+      { slug: "cargador-20w-original-apple", eyebrow: "Original Apple", title: "Cargador 20W", tagline: "Carga rápida para tu iPhone." },
+      { slug: "memoria-usb-kingston-datatraveler-exodia-64gb-usb-3-2", eyebrow: "Original Kingston", title: "Memoria USB Exodia", tagline: "Tus archivos siempre contigo." },
+    ] satisfies FeaturedTile[],
+  },
   midBanner: {
     enabled: true,
     afterSection: "accesorios-samsung",

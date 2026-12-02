@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageTransition } from "@/components/page-transition";
-import { getDiscountedProducts, getDiscoverCategories, getHomeSections, isDemoCatalog } from "@/lib/api";
+import { getDiscountedProducts, getDiscoverCategories, getFeaturedTiles, getHomeSections, isDemoCatalog } from "@/lib/api";
+import { FeaturedGrid } from "@/components/featured-grid";
 import { getActivePromotions } from "@/lib/server/orders";
 import { currentSeason } from "@/lib/seasons";
 import { SeasonalOffers } from "@/components/seasonal-offers";
@@ -11,7 +12,7 @@ import { ProductRail } from "@/components/product-rail";
 import { PromoBanner } from "@/components/promo-banner";
 import { Fragment } from "react";
 
-const { midBanner } = siteConfig;
+const { midBanner, featuredGrid } = siteConfig;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -20,10 +21,11 @@ export const revalidate = 3600;
 
 export default async function HomePage() {
   const season = currentSeason();
-  const [sections, discover, seasonal] = await Promise.all([
+  const [sections, discover, seasonal, featured] = await Promise.all([
     getHomeSections(),
     getDiscoverCategories(),
     season ? getActivePromotions().then((promos) => getDiscountedProducts(promos)) : Promise.resolve([]),
+    featuredGrid.enabled ? getFeaturedTiles(featuredGrid.tiles) : Promise.resolve([]),
   ]);
   return (
     <PageTransition>
@@ -44,6 +46,7 @@ export default async function HomePage() {
           {sections.map((section) => (
             <Fragment key={section.slug}>
               <ProductRail section={section} />
+              {section.slug === featuredGrid.afterSection && <FeaturedGrid items={featured} />}
               {midBanner.enabled && section.slug === midBanner.afterSection && <PromoBanner banner={midBanner} />}
             </Fragment>
           ))}

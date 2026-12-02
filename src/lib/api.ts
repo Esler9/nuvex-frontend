@@ -1,4 +1,4 @@
-import type { Article, CardVariant, Category, DiscoverCategory, HomeSection, Product, ProductOption, ProductOptions, ProductReview, WpPage } from "@/types/content";
+import type { Article, CardVariant, Category, DiscoverCategory, FeaturedTile, HomeSection, Product, ProductOption, ProductOptions, ProductReview, WpPage } from "@/types/content";
 import { siteConfig } from "@/lib/site-config";
 import { sampleByCategory, sampleComplementsFor, sampleProducts, sampleReviews, sampleSections, sampleVariations } from "@/lib/sample-catalog";
 import { discountPercent, parseCardVariant } from "@/lib/product-meta";
@@ -208,4 +208,13 @@ export async function getDiscountedProducts(promotions: Promotion[], limit = 12)
     }
   }
   return products.slice(0, limit);
+}
+
+/** Productos de la cuadrícula de destacados, en el mismo orden. Omite los que no existan. */
+export async function getFeaturedTiles(tiles: FeaturedTile[]): Promise<Array<{ tile: FeaturedTile; product: Product }>> {
+  const products = await Promise.all(tiles.map((t) => getProduct(t.slug)));
+  return tiles.flatMap((tile, i) => {
+    const product = products[i];
+    return product ? [{ tile, product }] : [];
+  });
 }

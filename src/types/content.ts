@@ -11,6 +11,8 @@ export type Product = {
     sale_price: string;
     currency_code: string;
     currency_minor_unit: number;
+    /** Productos variables: precio mínimo y máximo de sus variaciones (Store API). */
+    price_range?: { min_amount: string; max_amount: string } | null;
   };
   images?: Array<{ id: number; src: string; alt: string; thumbnail?: string }>;
   categories?: ProductCategoryRef[];
@@ -120,6 +122,20 @@ export type CartLine = {
 };
 
 /** Banner publicitario rectangular del inicio (entre categorías). */
+/** Recuadro de la cuadrícula de destacados del inicio. Precio y existencia salen del producto. */
+export type FeaturedTile = {
+  /** Slug del producto en WooCommerce. */
+  slug: string;
+  /** Etiqueta pequeña (p. ej. "Nuevo"). Úsala solo si es cierta. */
+  eyebrow?: string;
+  /** Título corto; si falta se usa el nombre del producto. */
+  title?: string;
+  /** Frase breve debajo del título. */
+  tagline?: string;
+  /** Imagen publicitaria propia (ruta en /public o URL); si falta se usa la del producto. */
+  image?: { src: string; alt: string };
+};
+
 export type PromoBanner = {
   eyebrow: string;
   title: string;
