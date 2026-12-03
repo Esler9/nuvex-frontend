@@ -12,8 +12,11 @@ export const siteConfig = {
   logoSuffix: "Store",
   /** Monto para envío gratis en centavos (Q350.00). Debe coincidir con la regla de envío en WooCommerce. */
   freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
-  /** Santa con sus renos cruzando la franja superior entre estas fechas ("MM-DD", hora de Guatemala). */
-  santaFlyover: { enabled: true, from: "12-01", to: "12-25" },
+  /**
+   * Santa con sus renos cruzando la franja superior entre estas fechas ("MM-DD", hora de Guatemala).
+   * Detrás va dejando las frases de `phrases`, que se desvanecen (se usan en orden y se repiten).
+   */
+  santaFlyover: { enabled: true, from: "12-01", to: "12-25", phrases: ["¡Feliz Navidad!"] },
   /**
    * Barra superior: los mensajes rotan cada 3 segundos. `short` se muestra en pantallas muy
    * angostas para que quepa en una sola línea. `icon` (opcional) muestra un ícono animado.

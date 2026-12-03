@@ -18,10 +18,10 @@ export function SiteFooter() {
     <footer className="mt-16 bg-footer text-white">
       <div className="container-shell grid gap-10 py-12 md:grid-cols-3">
         <div>
-          <p className="text-2xl font-black tracking-tight">
-            {siteConfig.name.toUpperCase()}
-            {siteConfig.logoSuffix && <span className="ml-1.5 text-lg font-semibold tracking-normal text-white/70">{siteConfig.logoSuffix}</span>}
-            <span className="text-primary">.</span>
+          <p className="font-sans text-2xl tracking-[-0.03em]">
+            <span className="font-extrabold text-white">{siteConfig.name.toUpperCase()}</span>
+            {siteConfig.logoSuffix && <span className="ml-1.5 text-lg font-bold text-accent">{siteConfig.logoSuffix}</span>}
+            <span className="font-extrabold text-primary-light">.</span>
           </p>
           <address className="mt-4 flex gap-2 text-sm not-italic text-white">
             <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />

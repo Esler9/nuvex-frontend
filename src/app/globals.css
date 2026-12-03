@@ -8,6 +8,7 @@
   --border:#e5e7eb;
   --surface:#f5f6f8;         /* fondo de imágenes dentro de tarjetas */
   --primary:#5b6cf0;         /* íconos activos, puntitos, bordes, barras */
+  --primary-light:#7b89f5;   /* azul claro: punto del logo sobre el footer oscuro */
   --primary-strong:#4554d9;  /* enlaces y texto azul (contraste AA sobre blanco) */
   --primary-soft:#eef0fb;    /* lavanda: banner y secciones alternas */
   --navy:#1c1f3b;            /* footer y bloques destacados */
@@ -50,6 +51,7 @@
   --color-border:var(--border);
   --color-surface:var(--surface);
   --color-primary:var(--primary);
+  --color-primary-light:var(--primary-light);
   --color-primary-strong:var(--primary-strong);
   --color-primary-soft:var(--primary-soft);
   --color-navy:var(--navy);
@@ -190,3 +192,6 @@ html[data-vt="off"]::view-transition-group(*),html[data-vt="off"]::view-transiti
   .santa-bob{animation:santa-bob 1.2s ease-in-out infinite}
 }
 @media (prefers-reduced-motion:reduce){.santa-fly{display:none}}
+/* Frases que Santa deja detrás: aparecen, flotan hacia arriba y se desvanecen */
+@keyframes santa-trail{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}15%{opacity:.95;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+.santa-trail{opacity:0;transform:translate(-50%,-50%);animation:santa-trail 2.6s ease-out forwards}

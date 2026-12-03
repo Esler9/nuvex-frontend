@@ -31,7 +31,7 @@ export function AnnouncementRotator({ messages, interval = 3000 }: { messages: M
         ))}
       </ul>
       {/* key fuerza a montar de nuevo el mensaje para repetir la animación de entrada. */}
-      <p key={index} aria-hidden className="announce-in flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap">
+      <p key={index} aria-hidden data-announcement-text className="announce-in flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap">
         {Icon && <Icon className="announce-ride size-4 shrink-0" strokeWidth={2.25} />}
         {/* Siempre en una línea: debajo de 420px se usa la versión corta. */}
         <span className="hidden min-w-0 truncate min-[420px]:inline">{current.full}</span>
