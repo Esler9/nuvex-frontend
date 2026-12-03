@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageTransition } from "@/components/page-transition";
 import { getDiscountedProducts, getDiscoverCategories, getFeaturedTiles, getHomeSections, isDemoCatalog } from "@/lib/api";
 import { FeaturedGrid } from "@/components/featured-grid";
+import { CustomerNote } from "@/components/customer-note";
 import { getActivePromotions } from "@/lib/server/orders";
 import { currentSeason } from "@/lib/seasons";
 import { SeasonalOffers } from "@/components/seasonal-offers";
@@ -55,6 +56,7 @@ export default async function HomePage() {
           <DiscoverCategories title={siteConfig.discover.title} subtitle={siteConfig.discover.subtitle} categories={discover} />
         </div>
       </section>
+      {siteConfig.customerNote.enabled && <CustomerNote text={siteConfig.customerNote.text} />}
     </PageTransition>
   );
 }

@@ -70,6 +70,8 @@ export const siteConfig = {
       { slug: "memoria-usb-kingston-datatraveler-exodia-64gb-usb-3-2", eyebrow: "Original Kingston", title: "Memoria USB Exodia", tagline: "Tus archivos siempre contigo." },
     ] satisfies FeaturedTile[],
   },
+  /** Mensaje con corazón al final del inicio. Pon enabled: false para ocultarlo. */
+  customerNote: { enabled: true, text: "Para nosotros, la persona más importante eres tú, nuestro cliente favorito." },
   midBanner: {
     enabled: true,
     afterSection: "accesorios-samsung",
