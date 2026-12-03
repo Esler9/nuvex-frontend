@@ -2,12 +2,16 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 import { AnnouncementRotator } from "@/components/announcement-rotator";
+import { SantaFlyover } from "@/components/santa-flyover";
 import { AccountButton, CartButton, FavoritesButton, MenuButton } from "@/components/store/header-actions";
 
 export function AnnouncementBar() {
   return (
-    <div className="overflow-hidden bg-announcement px-4 py-2 text-center text-xs font-semibold text-announcement-foreground sm:text-sm">
-      <AnnouncementRotator messages={siteConfig.announcements} />
+    <div className="relative overflow-hidden bg-announcement px-4 py-2 text-center text-xs font-semibold text-announcement-foreground sm:text-sm">
+      {siteConfig.santaFlyover.enabled && <SantaFlyover from={siteConfig.santaFlyover.from} to={siteConfig.santaFlyover.to} />}
+      <div className="relative">
+        <AnnouncementRotator messages={siteConfig.announcements} />
+      </div>
     </div>
   );
 }

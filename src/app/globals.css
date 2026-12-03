@@ -180,3 +180,13 @@ html[data-vt="off"]::view-transition-group(*),html[data-vt="off"]::view-transiti
   .cta-swap{animation:cta-swap .35s ease-out}
   .cta-nudge{animation:cta-nudge 1s ease-in-out .35s 3}
 }
+
+/* Franja navideña: Santa y sus renos cruzan de izquierda a derecha cada 20 s (vuela ~9 s y descansa) */
+@keyframes santa-fly{0%{transform:translateX(-140px)}45%,100%{transform:translateX(calc(100vw + 20px))}}
+@keyframes santa-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(1deg)}}
+.santa-fly{transform:translateX(-140px)}
+@media (prefers-reduced-motion:no-preference){
+  .santa-fly{animation:santa-fly 20s linear 1.5s infinite}
+  .santa-bob{animation:santa-bob 1.2s ease-in-out infinite}
+}
+@media (prefers-reduced-motion:reduce){.santa-fly{display:none}}
