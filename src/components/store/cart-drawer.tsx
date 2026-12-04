@@ -76,6 +76,14 @@ export function CartDrawer() {
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="line-clamp-2 text-sm font-semibold">{line.name}</p>
                   {line.detail && <p className="text-xs text-muted">{line.detail}</p>}
+                  {/* Combo: productos incluidos */}
+                  {line.includes?.length ? (
+                    <ul className="mt-0.5 list-inside list-disc text-xs text-muted">
+                      {line.includes.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : null}
                   <p className="mt-0.5 text-sm text-muted">{fmt(line.unitPrice)} c/u</p>
                   <div className="mt-auto flex items-center justify-between pt-2">
                     <div className="flex items-center rounded-full border border-border" role="group" aria-label={`Cantidad de ${line.name}`}>

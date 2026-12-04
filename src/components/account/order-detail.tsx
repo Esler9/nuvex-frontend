@@ -175,6 +175,7 @@ export function OrderDetail({ account = null, orderId, order: given }: { account
                       {l.name}
                     </Link>
                     {l.detail && <p className="text-muted">{l.detail}</p>}
+                    {l.includes?.length ? <p className="text-muted">Incluye: {l.includes.join(", ")}</p> : null}
                     <p className="text-muted">{gtq(l.unitPrice)} c/u</p>
                   </div>
                   <p className="text-sm font-bold">{gtq(l.unitPrice * l.quantity)}</p>

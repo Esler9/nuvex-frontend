@@ -6,6 +6,29 @@ import { isDemoCatalog } from "@/lib/api";
 import { EMAIL_FORMAT } from "@/lib/checkout";
 import { claimOrdersForAccount, cleanOrderInput, lookupOrder, placeWebOrder, type WebOrderExtras } from "@/lib/server/orders";
 import { allow, clientIp } from "@/lib/server/throttle";
+import { comboIncludes, isComboId } from "@/lib/combos";
+import { getComboProductById } from "@/lib/server/combos";
+import type { OrderInput } from "@/lib/server/orders";
+
+/**
+ * Los combos se verifican en el servidor: deben seguir vigentes y con existencias, y se cobran
+ * con su precio guardado (no con el que envía el navegador).
+ */
+async function verifyCombos(lines: OrderInput["lines"]): Promise<string | null> {
+  for (const line of lines) {
+    if (!isComboId(line.productId)) continue;
+    const combo = await getComboProductById(line.productId);
+    if (!combo?.prices) return `El combo "${line.name}" ya no está disponible. Quítalo del carrito para continuar.`;
+    if (combo.is_in_stock === false) return `El combo "${combo.name}" está agotado. Quítalo del carrito para continuar.`;
+    line.unitPrice = Number(combo.prices.price);
+    line.name = combo.name;
+    line.slug = combo.slug;
+    line.includes = comboIncludes(combo);
+    line.parentId = undefined;
+    line.categories = undefined;
+  }
+  return null;
+}
 
 export type PlaceOrderResult = { ok: true; order: Order } | { ok: false; error: string };
 
@@ -18,6 +41,8 @@ export async function placeOrderAction(raw: unknown, extras: WebOrderExtras): Pr
   if (!allow(`order:${await clientIp()}`, 10, 15 * 60_000)) return { ok: false, error: "Demasiados pedidos seguidos. Espera unos minutos e intenta de nuevo." };
   const clean = cleanOrderInput(raw);
   if (!clean.ok) return clean;
+  const comboError = await verifyCombos(clean.data.lines);
+  if (comboError) return { ok: false, error: comboError };
   const accountEmail = typeof extras?.accountEmail === "string" && EMAIL_FORMAT.test(extras.accountEmail) ? extras.accountEmail : undefined;
   const coupon = extras?.coupon && typeof extras.coupon.code === "string" && Number.isFinite(extras.coupon.value) ? extras.coupon : undefined;
   try {

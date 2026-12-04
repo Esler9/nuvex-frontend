@@ -4,6 +4,7 @@ import { getDiscountedProducts, getDiscoverCategories, getFeaturedTiles, getHome
 import { FeaturedGrid } from "@/components/featured-grid";
 import { CustomerNote } from "@/components/customer-note";
 import { GiftBanner } from "@/components/gift-banner";
+import { getLiveComboProducts } from "@/lib/server/combos";
 import { getActivePromotions } from "@/lib/server/orders";
 import { currentSeason } from "@/lib/seasons";
 import { SeasonalOffers } from "@/components/seasonal-offers";
@@ -14,7 +15,7 @@ import { ProductRail } from "@/components/product-rail";
 import { PromoBanner } from "@/components/promo-banner";
 import { Fragment } from "react";
 
-const { midBanner, featuredGrid, giftBanner } = siteConfig;
+const { midBanner, featuredGrid, giftBanner, combosSection } = siteConfig;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -23,11 +24,12 @@ export const revalidate = 3600;
 
 export default async function HomePage() {
   const season = currentSeason();
-  const [sections, discover, seasonal, featured] = await Promise.all([
+  const [sections, discover, seasonal, featured, combos] = await Promise.all([
     getHomeSections(),
     getDiscoverCategories(),
     season ? getActivePromotions().then((promos) => getDiscountedProducts(promos)) : Promise.resolve([]),
     featuredGrid.enabled ? getFeaturedTiles(featuredGrid.tiles) : Promise.resolve([]),
+    combosSection.enabled ? getLiveComboProducts() : Promise.resolve([]),
   ]);
   return (
     <PageTransition>
@@ -49,6 +51,9 @@ export default async function HomePage() {
             <Fragment key={section.slug}>
               <ProductRail section={section} />
               {section.slug === featuredGrid.afterSection && <FeaturedGrid items={featured} />}
+              {section.slug === combosSection.afterSection && combos.length > 0 && (
+                <ProductRail section={{ title: combosSection.title, slug: "combos", cardVariant: combosSection.cardVariant, products: combos, href: "/combos" }} />
+              )}
               {midBanner.enabled && section.slug === midBanner.afterSection && <PromoBanner banner={midBanner} />}
               {giftBanner.enabled && section.slug === giftBanner.afterSection && <GiftBanner banner={giftBanner} />}
             </Fragment>

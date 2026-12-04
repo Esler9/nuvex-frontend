@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cartStore } from "@/lib/cart-store";
+import { comboIncludes } from "@/lib/combos";
 import { favoritesStore } from "@/lib/favorites-store";
 import { accountStore, useAccount } from "@/lib/account-store";
 import { accountOrdersAction } from "@/app/(store)/actions";
@@ -71,6 +72,7 @@ export function StoreProvider({ children, demo, promotions, cfLimit }: Props) {
       image: product.images?.[0]?.src,
       productId: parentId && parentId !== product.id ? parentId : undefined,
       categories: product.categories?.map((c) => c.slug),
+      includes: product.combo ? comboIncludes(product) : undefined,
     });
     return true;
   }, []);

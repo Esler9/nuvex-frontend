@@ -42,7 +42,17 @@ export type PaymentMethod = "deposito" | "transferencia" | "efectivo" | "tarjeta
 export type OrderOrigin = "web" | "whatsapp" | "tienda" | "telefono";
 export type PaymentData = { method: PaymentMethod; bank: string; reference: string; date: string; receiptName?: string };
 
-export type OrderLine = { productId: number; slug: string; name: string; detail?: string; image?: string; unitPrice: number; quantity: number };
+export type OrderLine = {
+  productId: number;
+  slug: string;
+  name: string;
+  detail?: string;
+  image?: string;
+  unitPrice: number;
+  quantity: number;
+  /** Solo en combos: productos incluidos ("1× Cargador 20W"). */
+  includes?: string[];
+};
 
 export type Order = {
   /** Número visible, p. ej. "02-40321". */

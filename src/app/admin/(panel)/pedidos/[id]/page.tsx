@@ -34,7 +34,7 @@ export default async function AdminOrderPage({ params, searchParams }: Props) {
 
   const name = [o.customer?.firstName, o.customer?.lastName].filter(Boolean).join(" ") || o.shippingData.fullName;
   const viewUrl = `${siteUrl}/pedido/${encodeURIComponent(o.id)}?t=${o.token}`;
-  const products = o.lines.map((l) => `${l.quantity} × ${l.name}${l.detail ? ` (${l.detail})` : ""} — ${gtq(l.unitPrice)} c/u = ${gtq(l.unitPrice * l.quantity)}`);
+  const products = o.lines.map((l) => `${l.quantity} × ${l.name}${l.detail ? ` (${l.detail})` : ""}${l.includes?.length ? ` [incluye: ${l.includes.join(", ")}]` : ""} — ${gtq(l.unitPrice)} c/u = ${gtq(l.unitPrice * l.quantity)}`);
   const address = [formatAddress(o.shippingData), o.shippingData.references ? `Ref.: ${o.shippingData.references}` : ""].filter(Boolean).join(". ");
 
   return (

@@ -13,7 +13,7 @@ export function ProductRail({ section }: { section: HomeSection }) {
         <h3 id={headingId} className="text-xl font-bold sm:text-2xl">
           {section.title}
         </h3>
-        <Link href={`/productos?categoria=${encodeURIComponent(section.slug)}`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-primary-strong hover:underline">
+        <Link href={section.href ?? `/productos?categoria=${encodeURIComponent(section.slug)}`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold text-primary-strong hover:underline">
           Ver todo<span className="sr-only"> en {section.title}</span>
         </Link>
       </div>

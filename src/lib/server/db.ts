@@ -4,6 +4,7 @@ import path from "node:path";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { Order, OrderOrigin, OrderStatus } from "@/types/account";
 import type { Promotion, StoreSettings } from "@/types/promotions";
+import type { Combo } from "@/types/combos";
 import { siteConfig } from "@/lib/site-config";
 
 /**
@@ -28,12 +29,12 @@ export type StoredOrder = Order & {
   emails: EmailLog[];
 };
 
-type Data = { version: 1; settings: StoreSettings; promotions: Promotion[]; orders: StoredOrder[] };
+type Data = { version: 1; settings: StoreSettings; promotions: Promotion[]; combos: Combo[]; orders: StoredOrder[] };
 
 export const dataDir = path.resolve(process.env.NUVEX_DATA_DIR || path.join(process.cwd(), ".data"));
 const file = path.join(dataDir, "store.json");
 
-const empty = (): Data => ({ version: 1, settings: { cfLimit: siteConfig.checkout.cfLimit }, promotions: [], orders: [] });
+const empty = (): Data => ({ version: 1, settings: { cfLimit: siteConfig.checkout.cfLimit }, promotions: [], combos: [], orders: [] });
 
 let cache: Data | null = null;
 let queue: Promise<unknown> = Promise.resolve();

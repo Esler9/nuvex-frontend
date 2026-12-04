@@ -64,6 +64,13 @@ export function CartStep({ coupon, onCoupon, onContinue }: Props) {
                       {line.name}
                     </Link>
                     {line.detail && <p className="mt-0.5 text-sm text-muted">{line.detail}</p>}
+                    {line.includes?.length ? (
+                    <ul className="mt-0.5 list-inside list-disc text-sm text-muted">
+                      {line.includes.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  ) : null}
                   </div>
                   <button type="button" onClick={() => setToRemove(line)} aria-label={`Quitar ${line.name} del carrito`} className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full text-muted hover:bg-surface hover:text-danger">
                     <Trash2 aria-hidden className="size-4" />

@@ -47,6 +47,7 @@ export function cleanOrderInput(raw: unknown): { ok: true; data: OrderInput } | 
       image: str(l.image, 500) || undefined,
       parentId: int(l.parentId, 1, 1e9) ?? undefined,
       categories: Array.isArray(l.categories) ? l.categories.filter((c): c is string => typeof c === "string").slice(0, 20).map((c) => c.slice(0, 100)) : undefined,
+      includes: Array.isArray(l.includes) ? l.includes.filter((c): c is string => typeof c === "string").slice(0, 10).map((c) => c.slice(0, 160)) : undefined,
     });
   }
   if (!lines.length) return { ok: false, error: "El pedido no tiene productos." };
@@ -100,7 +101,7 @@ function buildOrder(data: OrderInput, totals: Totals, extra: { origin: OrderOrig
     createdAt: now,
     status: extra.status,
     history: extra.status === "confirmado" ? { esperando: now, confirmado: now } : { [extra.status]: now },
-    lines: data.lines.map((l) => ({ productId: l.productId, slug: l.slug, name: l.name, detail: l.detail, image: l.image, unitPrice: l.unitPrice, quantity: l.quantity })),
+    lines: data.lines.map((l) => ({ productId: l.productId, slug: l.slug, name: l.name, detail: l.detail, image: l.image, unitPrice: l.unitPrice, quantity: l.quantity, includes: l.includes?.length ? l.includes : undefined })),
     ...totals,
     email: data.email,
     customer: data.customer,

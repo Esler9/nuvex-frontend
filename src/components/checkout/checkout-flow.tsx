@@ -110,7 +110,7 @@ export function CheckoutFlow() {
     try {
       const result = await placeOrderAction(
         {
-          lines: lines.map((l) => ({ productId: l.id, parentId: l.productId, categories: l.categories, slug: l.slug, name: l.name, detail: l.detail, image: l.image, unitPrice: l.unitPrice, quantity: l.quantity })),
+          lines: lines.map((l) => ({ productId: l.id, parentId: l.productId, categories: l.categories, slug: l.slug, name: l.name, detail: l.detail, image: l.image, unitPrice: l.unitPrice, quantity: l.quantity, includes: l.includes })),
           email,
           customer: { firstName: profile.firstName, lastName: profile.lastName },
           shippingData: shippingFromForm(f),

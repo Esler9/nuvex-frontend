@@ -1,6 +1,7 @@
 import type { Promotion } from "@/types/promotions";
 import type { CartLine } from "@/types/content";
 import { gtq } from "@/lib/format";
+import { isComboId } from "@/lib/combos";
 
 /**
  * Reglas de las promociones de la tienda (se usan igual en el sitio, el carrito y el servidor).
@@ -16,6 +17,8 @@ export function isPromotionLive(p: Promotion, now = Date.now()) {
 }
 
 function appliesTo(p: Promotion, t: PromoTarget) {
+  // Los combos ya tienen precio especial: no se combinan con promociones.
+  if (t.ids.some(isComboId)) return false;
   if (p.scope === "all") return true;
   if (p.scope === "category") return t.categories.some((c) => p.categorySlugs.includes(c));
   return t.ids.some((id) => p.productIds.includes(id));

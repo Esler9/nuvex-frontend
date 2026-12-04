@@ -34,6 +34,20 @@ export type Product = {
   stock_availability?: { text: string; class: string };
   /** WooCommerce lo envía solo cuando quedan pocas unidades. */
   low_stock_remaining?: number | null;
+  /** Solo en combos: productos incluidos (ver src/lib/combos.ts). */
+  combo?: { items: ComboProductItem[] };
+};
+
+export type ComboProductItem = {
+  id: number;
+  name: string;
+  slug: string;
+  quantity: number;
+  image?: string;
+  categories?: ProductCategoryRef[];
+  /** Precio normal por unidad, en centavos. */
+  unitPrice: number;
+  inStock: boolean;
 };
 
 export type ProductAttribute = {
@@ -101,7 +115,14 @@ export type WpPage = {
 };
 
 /** Tira de productos de una categoría en la página de inicio. */
-export type HomeSection = { title: string; slug: string; cardVariant: CardVariant; products: Product[] };
+export type HomeSection = {
+  title: string;
+  slug: string;
+  cardVariant: CardVariant;
+  products: Product[];
+  /** Destino de "Ver todo"; por defecto, los productos de la categoría. */
+  href?: string;
+};
 
 /** Línea del carrito local. Los precios se guardan en unidades menores (centavos). */
 export type CartLine = {
@@ -119,6 +140,8 @@ export type CartLine = {
   productId?: number;
   /** Slugs de categoría (para promociones por categoría). */
   categories?: string[];
+  /** Solo en combos: productos incluidos ("1× Cargador 20W"). */
+  includes?: string[];
 };
 
 /** Banner publicitario rectangular del inicio (entre categorías). */

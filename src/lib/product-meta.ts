@@ -103,6 +103,7 @@ export function productSnapshot(p: Product): Product {
     tags: p.tags,
     is_in_stock: p.is_in_stock,
     is_purchasable: p.is_purchasable,
+    combo: p.combo,
   };
 }
 

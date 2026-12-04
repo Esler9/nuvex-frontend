@@ -6,6 +6,7 @@ import { isPaid, statusRank } from "@/lib/order-status";
 import { getProduct as wcGetProduct, isWooAdminConfigured, updateProduct as wcUpdateProduct } from "@/lib/admin/woo-admin";
 import { logEmail, mutate, normalizeEmail, read, saveUpload, type StoredOrder } from "@/lib/server/db";
 import type { OrderInput } from "@/lib/server/orders";
+import { stockMovements } from "@/lib/server/combos";
 import { randomBytes } from "node:crypto";
 
 /* ---------- Pedidos ---------- */
@@ -76,7 +77,8 @@ export type ManualExtras = { origin: OrderOrigin; shipping: number; paymentConfi
 
 /**
  * Crea un pedido manual con el mismo proceso que los del sitio. Descuenta inventario en
- * WooCommerce cuando está conectado (productos con existencias administradas).
+ * WooCommerce cuando está conectado (productos con existencias administradas). Un combo descuenta
+ * cada uno de sus productos.
  */
 export async function createManualOrder(data: OrderInput, extras: ManualExtras) {
   const subtotal = data.lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
@@ -87,7 +89,7 @@ export async function createManualOrder(data: OrderInput, extras: ManualExtras) 
 
   const warnings: string[] = [];
   if (isWooAdminConfigured()) {
-    for (const line of data.lines) {
+    for (const line of await stockMovements(data.lines)) {
       try {
         const p = await wcGetProduct(line.productId);
         if (p.manage_stock && typeof p.stock_quantity === "number") await wcUpdateProduct(line.productId, { stock_quantity: Math.max(0, p.stock_quantity - line.quantity) });
@@ -108,7 +110,7 @@ export async function createManualOrder(data: OrderInput, extras: ManualExtras) 
       createdAt: now,
       status: "esperando",
       history: { esperando: now },
-      lines: data.lines.map((l) => ({ productId: l.productId, slug: l.slug, name: l.name, detail: l.detail, image: l.image, unitPrice: l.unitPrice, quantity: l.quantity })),
+      lines: data.lines.map((l) => ({ productId: l.productId, slug: l.slug, name: l.name, detail: l.detail, image: l.image, unitPrice: l.unitPrice, quantity: l.quantity, includes: l.includes?.length ? l.includes : undefined })),
       subtotal,
       shipping: extras.shipping,
       discount: 0,

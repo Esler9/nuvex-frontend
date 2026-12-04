@@ -66,6 +66,13 @@ export async function getProduct(slug: string): Promise<Product | null> {
   return items?.[0] ?? null;
 }
 
+/** Producto por id (para los productos incluidos en un combo). */
+export async function getProductById(id: number): Promise<Product | null> {
+  if (!Number.isInteger(id) || id < 1) return null;
+  if (isDemoCatalog) return sampleProducts.find((p) => p.id === id) ?? null;
+  return request<Product>(`${storeApi}/products/${id}`);
+}
+
 /** Variaciones (color, capacidad...) con su precio, existencia e imágenes. */
 export async function getProductOptions(p: Product): Promise<ProductOptions> {
   const variations = (p.variations ?? []).slice(0, 24);

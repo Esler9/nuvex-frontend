@@ -70,6 +70,8 @@ export const siteConfig = {
       { slug: "memoria-usb-kingston-datatraveler-exodia-64gb-usb-3-2", eyebrow: "Original Kingston", title: "Memoria USB Exodia", tagline: "Tus archivos siempre contigo." },
     ] satisfies FeaturedTile[],
   },
+  /** Tira de combos del inicio (se crean en /admin/combos). Sin combos vigentes no se muestra. */
+  combosSection: { enabled: true, title: "Combos", afterSection: "accesorios-samsung", cardVariant: 2 as CardVariant },
   /** Mensaje con corazón al final del inicio. Pon enabled: false para ocultarlo. */
   /**
    * Banner "Servicio de regalo" con caja animada, después de la sección cuyo slug indica `afterSection`.

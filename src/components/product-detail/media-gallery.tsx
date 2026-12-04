@@ -14,10 +14,12 @@ type Props = {
   /** true = imagen dentro de caja gris (estilo gris); false = se funde con el blanco. */
   framed: boolean;
   actions?: ReactNode;
+  /** Imagen temporal propia cuando no hay fotos (p. ej. las miniaturas de un combo). */
+  placeholder?: ReactNode;
 };
 
 /** Galería deslizable de imágenes; el video (si hay) va en la segunda posición. */
-export function MediaGallery({ images, video, name, framed, actions }: Props) {
+export function MediaGallery({ images, video, name, framed, actions, placeholder }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [index, setIndex] = useState(0);
@@ -56,8 +58,8 @@ export function MediaGallery({ images, video, name, framed, actions }: Props) {
     <div aria-roledescription="galería" aria-label={`Imágenes de ${name}`}>
       <div className="relative">
         {slides.length === 0 ? (
-          <div className={`flex aspect-square items-center justify-center ${framed ? "rounded-xl" : ""} ${placeholderBg(name)}`}>
-            <ProductImagePlaceholder name={name} iconClassName="size-16" />
+          <div className={`flex aspect-square items-center justify-center ${framed ? "rounded-xl" : ""} ${placeholder ? "bg-image-well" : placeholderBg(name)}`}>
+            {placeholder ?? <ProductImagePlaceholder name={name} iconClassName="size-16" />}
           </div>
         ) : (
           <div className={`overflow-hidden ${box}`}>

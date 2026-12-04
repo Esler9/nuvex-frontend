@@ -9,11 +9,18 @@ import { ProductInfoSection } from "@/components/product-detail/product-info";
 import { ReviewsAndQuestions } from "@/components/product-detail/reviews-questions";
 import { RecentlyViewed } from "@/components/product-detail/recently-viewed";
 import { SuggestedProducts } from "@/components/product-detail/suggested-products";
+import { ComboIncludes } from "@/components/product-detail/combo-includes";
+import { getComboProductBySlug } from "@/lib/server/combos";
+
+/** Producto de WooCommerce o, si no existe, un combo del panel con ese enlace. */
+async function findProduct(slug: string) {
+  return (await getProduct(slug)) ?? (slug.startsWith("combo") ? await getComboProductBySlug(slug) : null);
+}
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = await getProduct((await params).slug);
+  const p = await findProduct((await params).slug);
   if (!p) return { title: "Producto no encontrado" };
   const description = stripTags(p.short_description || "").slice(0, 160) || `${p.name} — ${money(p)}. Envíos a todo Guatemala.`;
   const image = p.images?.[0]?.src;
@@ -26,10 +33,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const product = await getProduct((await params).slug);
+  const product = await findProduct((await params).slug);
   if (!product) notFound();
+  const isCombo = Boolean(product.combo);
 
-  const [options, style, reviews] = await Promise.all([getProductOptions(product), getCardVariantForProduct(product), getProductReviews(product.id, 0, 2)]);
+  const [options, style, reviews] = await Promise.all([
+    isCombo ? null : getProductOptions(product),
+    getCardVariantForProduct(product),
+    isCombo ? [] : getProductReviews(product.id, 0, 2),
+  ]);
   const info = parseProductInfo(product.description || "", product.attributes ?? []);
   const rating = ratingInfo(product);
 
@@ -57,9 +69,15 @@ export default async function ProductPage({ params }: Props) {
     <PageTransition kind="detail">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ProductView product={product} options={options} style={style} video={info.video} delivery={deliveryEstimate()}>
-        <ProductInfoSection info={info} />
-        <hr className="border-divider" />
-        <ReviewsAndQuestions productId={product.id} slug={product.slug} rating={rating} faqs={info.faqs} initialReviews={reviews} />
+        {isCombo ? (
+          <ComboIncludes product={product} />
+        ) : (
+          <>
+            <ProductInfoSection info={info} />
+            <hr className="border-divider" />
+            <ReviewsAndQuestions productId={product.id} slug={product.slug} rating={rating} faqs={info.faqs} initialReviews={reviews} />
+          </>
+        )}
         <RecentlyViewed current={product} />
         <SuggestedProducts productId={product.id} category={product.categories?.[0]?.slug} />
       </ProductView>

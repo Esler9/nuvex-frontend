@@ -61,6 +61,7 @@ export function ConfirmationStep({ order, demo, guest }: { order: Order; demo: b
               <ProductThumb src={l.image} name={l.name} size="size-14" badge={l.quantity} />
               <div className="min-w-0 flex-1 text-sm">
                 <p className="line-clamp-2 font-semibold">{l.name}</p>
+                {l.includes?.length ? <p className="text-xs text-muted">Incluye: {l.includes.join(", ")}</p> : null}
                 <p className="text-muted">
                   {l.quantity} × {gtq(l.unitPrice)}
                 </p>

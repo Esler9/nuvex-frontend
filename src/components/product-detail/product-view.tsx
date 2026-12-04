@@ -12,6 +12,7 @@ import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import { MediaGallery } from "@/components/product-detail/media-gallery";
 import { ShareButton } from "@/components/product-detail/share-button";
 import { OptionPicker } from "@/components/product-detail/option-picker";
+import { ComboThumbs } from "@/components/combo-thumbs";
 import { formatMoney } from "@/lib/format";
 import { PromoPrice } from "@/components/promo-price";
 import { brandName, priceInCents, ratingInfo, stockInfo } from "@/lib/product-meta";
@@ -155,6 +156,7 @@ export function ProductView({ product, options, style, video, delivery, children
               video={video}
               name={product.name}
               framed={!white}
+              placeholder={product.combo ? <ComboThumbs items={product.combo.items} size="lg" /> : undefined}
               actions={
                 <>
                   <ShareButton title={product.name} tone={white ? "muted" : "outline"} />

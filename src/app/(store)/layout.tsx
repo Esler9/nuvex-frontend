@@ -1,5 +1,6 @@
 import { AnnouncementBar, Header } from "@/components/header";
 import { SiteFooter } from "@/components/site-footer";
+import { TrustSeals } from "@/components/trust-seals";
 import { StoreProvider } from "@/components/store/store-provider";
 import { MenuDrawer } from "@/components/store/menu-drawer";
 import { CartDrawer } from "@/components/store/cart-drawer";
@@ -24,6 +25,7 @@ export default async function StoreLayout({ children }: Readonly<{ children: Rea
       <main id="main-content" tabIndex={-1} className="outline-none">
         {children}
       </main>
+      <TrustSeals />
       <SiteFooter />
       <MenuDrawer />
       <CartDrawer />
