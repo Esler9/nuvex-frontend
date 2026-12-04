@@ -3,6 +3,7 @@ import { PageTransition } from "@/components/page-transition";
 import { getDiscountedProducts, getDiscoverCategories, getFeaturedTiles, getHomeSections, isDemoCatalog } from "@/lib/api";
 import { FeaturedGrid } from "@/components/featured-grid";
 import { CustomerNote } from "@/components/customer-note";
+import { GiftBanner } from "@/components/gift-banner";
 import { getActivePromotions } from "@/lib/server/orders";
 import { currentSeason } from "@/lib/seasons";
 import { SeasonalOffers } from "@/components/seasonal-offers";
@@ -13,7 +14,7 @@ import { ProductRail } from "@/components/product-rail";
 import { PromoBanner } from "@/components/promo-banner";
 import { Fragment } from "react";
 
-const { midBanner, featuredGrid } = siteConfig;
+const { midBanner, featuredGrid, giftBanner } = siteConfig;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -49,6 +50,7 @@ export default async function HomePage() {
               <ProductRail section={section} />
               {section.slug === featuredGrid.afterSection && <FeaturedGrid items={featured} />}
               {midBanner.enabled && section.slug === midBanner.afterSection && <PromoBanner banner={midBanner} />}
+              {giftBanner.enabled && section.slug === giftBanner.afterSection && <GiftBanner banner={giftBanner} />}
             </Fragment>
           ))}
         </div>

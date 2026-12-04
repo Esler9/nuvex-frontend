@@ -71,6 +71,19 @@ export const siteConfig = {
     ] satisfies FeaturedTile[],
   },
   /** Mensaje con corazón al final del inicio. Pon enabled: false para ocultarlo. */
+  /**
+   * Banner "Servicio de regalo" con caja animada, después de la sección cuyo slug indica `afterSection`.
+   * Anuncia un servicio con precio: actívalo solo cuando la envoltura se pueda pedir de verdad.
+   */
+  giftBanner: {
+    enabled: true,
+    afterSection: "adaptadores-memorias",
+    eyebrow: "Servicio de regalo",
+    title: "¿Es para regalo?",
+    highlight: "¡Nosotros lo envolvemos!",
+    text: "Empaque, moño y tarjeta con tu mensaje. Listo para sorprender por solo +Q15.",
+    cta: { label: "Elegir un regalo", href: "/productos" },
+  },
   customerNote: { enabled: true, text: "Para nosotros, la persona más importante eres tú, nuestro cliente favorito." },
   midBanner: {
     enabled: true,

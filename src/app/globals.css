@@ -22,6 +22,12 @@
   --promo:#b91c1c;           /* rojo: banner publicitario del inicio */
   --promo-strong:#7f1d1d;    /* rojo oscuro: degradado y texto sobre blanco */
   --promo-soft:#fde8e8;      /* rosa claro: etiquetas sobre el rojo */
+  /* Banner de regalo: caja animada y confeti */
+  --gift-yellow:#ffe14d;     /* amarillo: título resaltado (contraste AA sobre el rojo) y destellos */
+  --gift-orange:#ff8a00;     /* cuerpo de la caja y confeti */
+  --gift-phone:#1f2125;      /* protector negro dibujado */
+  --gift-green:#3fa672;
+  --gift-blue:#5b6cf0;
   --whatsapp:#0f7a3f;
   --whatsapp-bright:#25d366; /* verde WhatsApp de marca: fondo del botón del footer */
   --image-well:#eef0f3;      /* fondo gris de imagen (tarjeta variante 2) */
@@ -65,6 +71,10 @@
   --color-promo:var(--promo);
   --color-promo-strong:var(--promo-strong);
   --color-promo-soft:var(--promo-soft);
+  --color-gift-yellow:var(--gift-yellow);
+  --color-gift-orange:var(--gift-orange);
+  --color-gift-phone:var(--gift-phone);
+  --color-gift-green:var(--gift-green);
   --color-whatsapp:var(--whatsapp);
   --color-whatsapp-bright:var(--whatsapp-bright);
   --color-image-well:var(--image-well);
@@ -195,3 +205,24 @@ html[data-vt="off"]::view-transition-group(*),html[data-vt="off"]::view-transiti
 /* Frases que Santa deja detrás: aparecen, flotan hacia arriba y se desvanecen */
 @keyframes santa-trail{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}15%{opacity:.95;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
 .santa-trail{opacity:0;transform:translate(-50%,-50%);animation:santa-trail 2.6s ease-out forwards}
+
+/* Banner de regalo: ciclo de 3.6 s. Salta, abre la tapa, confeti, se asoman protector y cargador, cierra. */
+.gift-phone{transform:translateY(70px)}
+.gift-charger{transform:translateY(50px)}
+.gift-confetti,.gift-spark{opacity:0}
+.gift-lid{transform-origin:left bottom}
+.gift-jump{transform-origin:50% 100%}
+@keyframes gift-squash{0%,20%,100%{transform:scale(1,1)}6%{transform:scale(1.06,.9)}12%{transform:scale(.96,1.06)}}
+@keyframes gift-lid{0%,14%{transform:none}24%,72%{transform:translate(-18px,-26px) rotate(-42deg)}84%,100%{transform:none}}
+@keyframes gift-phone{0%,18%{transform:translateY(70px) rotate(0)}32%,60%{transform:translateY(0) rotate(-14deg)}74%,100%{transform:translateY(70px) rotate(0)}}
+@keyframes gift-charger{0%,22%{transform:translateY(50px) rotate(0)}36%,60%{transform:translateY(-22px) rotate(14deg)}72%,100%{transform:translateY(50px) rotate(0)}}
+@keyframes gift-confetti{0%,18%{opacity:0;transform:translate(0,0) rotate(0)}22%{opacity:1}56%,100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+@keyframes gift-spark{0%,24%,62%,100%{opacity:0;transform:scale(.4)}36%{opacity:1;transform:scale(1.15)}50%{opacity:.6;transform:scale(.9)}}
+@media (prefers-reduced-motion:no-preference){
+  .gift-jump{animation:gift-squash 3.6s ease-in-out infinite}
+  .gift-lid{animation:gift-lid 3.6s ease-in-out infinite}
+  .gift-phone{animation:gift-phone 3.6s ease-in-out infinite}
+  .gift-charger{animation:gift-charger 3.6s ease-in-out infinite}
+  .gift-confetti{animation:gift-confetti 3.6s ease-out infinite}
+  .gift-spark{animation:gift-spark 3.6s ease-in-out infinite}
+}
