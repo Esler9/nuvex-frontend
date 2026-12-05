@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import type { FormState, WcCategoryInput, WcProductInput } from "@/types/admin";
+import type { FormState, WcAdminCategory, WcAdminProduct, WcCategoryInput, WcProductInput } from "@/types/admin";
 import { createSession, destroySession, isAdminConfigured, requireAdmin, verifyCredentials } from "@/lib/admin/session";
 import { clearFailures, isRateLimited, registerFailure } from "@/lib/admin/rate-limit";
 import { clientIp } from "@/lib/server/throttle";
@@ -13,6 +13,8 @@ import {
   deleteCategory,
   getProduct,
   trashProduct,
+  isMediaUploadConfigured,
+  listCategories,
   updateCategory,
   updateProduct,
   uploadImage,
@@ -118,7 +120,27 @@ export async function saveProductAction(_: FormState, form: FormData): Promise<F
     return { error: apiMessage(error) };
   }
   refreshStorefront();
+  // Desde el modal de la lista: se queda en la lista y el modal se cierra solo.
+  if (form.get("mode") === "modal") {
+    revalidatePath("/admin/productos");
+    return { success: "Cambios guardados en WooCommerce." };
+  }
   redirect(`/admin/productos/${savedId}?guardado=1`);
+}
+
+export type ProductEditData = { ok: true; product: WcAdminProduct; categories: WcAdminCategory[]; mediaEnabled: boolean } | { ok: false; error: string };
+
+/** Datos para el modal de edición de la lista de productos. */
+export async function loadProductForEditAction(rawId: number): Promise<ProductEditData> {
+  await requireAdmin();
+  const id = positiveId(String(rawId));
+  if (!id) return { ok: false, error: "Producto no válido." };
+  try {
+    const [product, categories] = await Promise.all([getProduct(id), listCategories()]);
+    return { ok: true, product, categories, mediaEnabled: isMediaUploadConfigured() };
+  } catch (error) {
+    return { ok: false, error: apiMessage(error) };
+  }
 }
 
 export async function trashProductAction(form: FormData) {

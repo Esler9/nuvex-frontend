@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Alert, inputClass } from "@/components/admin/fields";
+import { ProductEditTrigger } from "@/components/admin/product-edit-dialog";
 import { PageHeader, StatusPill } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/admin/session";
 import { AdminApiError, isWooAdminConfigured, listProducts } from "@/lib/admin/woo-admin";
@@ -79,7 +80,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                           {p.images[0] && <img src={p.images[0].src} alt="" width={48} height={48} loading="lazy" className="size-full object-contain" />}
                         </div>
                         <div className="min-w-0">
-                          <Link href={`/admin/productos/${p.id}`} className="font-medium text-foreground hover:text-primary-strong hover:underline">{p.name || "(sin nombre)"}</Link>
+                          <ProductEditTrigger id={p.id} name={p.name} />
                           <p className="truncate text-xs text-muted">
                             {p.sku ? `SKU ${p.sku}` : "Sin SKU"}
                             {p.type !== "simple" && ` · ${p.type === "variable" ? "Variable" : p.type}`}

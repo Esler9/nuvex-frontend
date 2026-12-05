@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { saveProductAction } from "@/app/admin/actions";
 import { Alert, Field, SubmitButton, describedBy, inputClass, useFormAction } from "@/components/admin/fields";
@@ -19,8 +19,21 @@ const stockOptions = [
   { value: "onbackorder", label: "Bajo pedido" },
 ];
 
-export function ProductForm({ product, categories, mediaEnabled }: { product?: WcAdminProduct; categories: WcAdminCategory[]; mediaEnabled: boolean }) {
+type Props = {
+  product?: WcAdminProduct;
+  categories: WcAdminCategory[];
+  mediaEnabled: boolean;
+  /** Dentro del modal de la lista: al guardar no cambia de página, avisa con onSaved. */
+  onSaved?: () => void;
+  onCancel?: () => void;
+};
+
+export function ProductForm({ product, categories, mediaEnabled, onSaved, onCancel }: Props) {
   const { state, pending, onSubmit } = useFormAction(saveProductAction);
+  const inModal = Boolean(onSaved);
+  useEffect(() => {
+    if (state?.success) onSaved?.();
+  }, [state, onSaved]);
   const [manageStock, setManageStock] = useState(product?.manage_stock ?? false);
   const errors = state?.fieldErrors ?? {};
   const isSimple = !product || product.type === "simple";
@@ -30,6 +43,7 @@ export function ProductForm({ product, categories, mediaEnabled }: { product?: W
     <form onSubmit={onSubmit} className="grid gap-6" noValidate>
       {state?.error && <Alert>{state.error}</Alert>}
       {product && <input type="hidden" name="id" value={product.id} />}
+      {inModal && <input type="hidden" name="mode" value="modal" />}
 
       <section className="grid gap-4 rounded-xl border border-border bg-card p-4 sm:p-6" aria-labelledby="general">
         <h2 id="general" className="text-base font-semibold">General</h2>
@@ -136,7 +150,13 @@ export function ProductForm({ product, categories, mediaEnabled }: { product?: W
 
       <div className="flex flex-wrap items-center gap-3">
         <SubmitButton pending={pending}>{product ? "Guardar cambios" : "Crear producto"}</SubmitButton>
-        <Link href="/admin/productos" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-muted hover:text-foreground">Cancelar</Link>
+        {onCancel ? (
+          <button type="button" onClick={onCancel} className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-muted hover:text-foreground">
+            Cancelar
+          </button>
+        ) : (
+          <Link href="/admin/productos" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-muted hover:text-foreground">Cancelar</Link>
+        )}
       </div>
     </form>
   );
