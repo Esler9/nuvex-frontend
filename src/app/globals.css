@@ -226,3 +226,11 @@ html[data-vt="off"]::view-transition-group(*),html[data-vt="off"]::view-transiti
   .gift-confetti{animation:gift-confetti 3.6s ease-out infinite}
   .gift-spark{animation:gift-spark 3.6s ease-in-out infinite}
 }
+
+/* Botón flotante de WhatsApp abajo a la derecha. En el detalle de producto se oculta: ahí ya están
+   "Preguntar por este producto" y el botón de WhatsApp de la barra de compra. */
+.wa-float{bottom:calc(16px + env(safe-area-inset-bottom))}
+@media (min-width:640px){.wa-float{bottom:calc(24px + env(safe-area-inset-bottom))}}
+body:has(.buy-bar) .wa-float{display:none}
+@keyframes wa-in{from{opacity:0;transform:translateY(12px) scale(.9)}}
+@media (prefers-reduced-motion:no-preference){.wa-float{animation:wa-in .4s ease-out .8s backwards}}

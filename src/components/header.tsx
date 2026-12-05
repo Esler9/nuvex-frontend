@@ -3,14 +3,15 @@ import { Search } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 import { AnnouncementRotator } from "@/components/announcement-rotator";
 import { SantaFlyover } from "@/components/santa-flyover";
+import type { AnnouncementMessage } from "@/types/site-content";
 import { AccountButton, CartButton, FavoritesButton, MenuButton } from "@/components/store/header-actions";
 
-export function AnnouncementBar() {
+export function AnnouncementBar({ messages }: { messages: AnnouncementMessage[] }) {
   return (
     <div className="relative overflow-hidden bg-announcement px-4 py-2 text-center text-xs font-semibold text-announcement-foreground sm:text-sm">
       {siteConfig.santaFlyover.enabled && <SantaFlyover {...siteConfig.santaFlyover} />}
       <div className="relative">
-        <AnnouncementRotator messages={siteConfig.announcements} />
+        <AnnouncementRotator messages={messages} />
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { Order, OrderOrigin, OrderStatus } from "@/types/account";
 import type { Promotion, StoreSettings } from "@/types/promotions";
 import type { Combo } from "@/types/combos";
+import type { SiteContent } from "@/types/site-content";
 import { siteConfig } from "@/lib/site-config";
 
 /**
@@ -29,7 +30,15 @@ export type StoredOrder = Order & {
   emails: EmailLog[];
 };
 
-type Data = { version: 1; settings: StoreSettings; promotions: Promotion[]; combos: Combo[]; orders: StoredOrder[] };
+type Data = {
+  version: 1;
+  settings: StoreSettings;
+  promotions: Promotion[];
+  combos: Combo[];
+  orders: StoredOrder[];
+  /** Banners y títulos editados en /admin/contenido (solo los bloques que se cambiaron). */
+  content?: Partial<SiteContent>;
+};
 
 export const dataDir = path.resolve(process.env.NUVEX_DATA_DIR || path.join(process.cwd(), ".data"));
 const file = path.join(dataDir, "store.json");
@@ -95,11 +104,22 @@ export function uploadError(f: File, allowed: string[]) {
   return null;
 }
 
+/** El tipo que declara el navegador se puede falsificar: se comprueban los primeros bytes reales. */
+function matchesSignature(type: string, b: Buffer) {
+  if (type === "application/pdf") return b.subarray(0, 5).toString("latin1") === "%PDF-";
+  if (type === "image/jpeg") return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  if (type === "image/png") return b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  if (type === "image/webp") return b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP";
+  return false;
+}
+
 export async function saveUpload(kind: "facturas" | "comprobantes" | "paquetes", f: File) {
+  const bytes = Buffer.from(await f.arrayBuffer());
+  if (!FILE_TYPES[f.type] || bytes.length > MAX_UPLOAD_BYTES || !matchesSignature(f.type, bytes)) throw new Error("Archivo no válido");
   const dir = path.join(dataDir, kind);
   await mkdir(dir, { recursive: true });
-  const name = `${Date.now()}-${randomBytes(6).toString("hex")}.${FILE_TYPES[f.type] ?? "bin"}`;
-  await writeFile(path.join(dir, name), Buffer.from(await f.arrayBuffer()));
+  const name = `${Date.now()}-${randomBytes(6).toString("hex")}.${FILE_TYPES[f.type]}`;
+  await writeFile(path.join(dir, name), bytes);
   return `${kind}/${name}`;
 }
 

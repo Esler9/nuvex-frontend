@@ -34,8 +34,14 @@ export async function updateStatusAction(form: FormData) {
   const status = oneOf(text(form, "status", 20), STATUSES, "esperando");
   const [photo] = files(form, "photo");
   if (photo && uploadError(photo, IMAGES)) redirect(`${orderPath(id)}?error=${encodeURIComponent("La foto debe ser JPG, PNG o WebP de máximo 5 MB.")}`);
-  const ok = await updateOrderStatus(id, { status, trackingNumber: form.has("tracking") ? text(form, "tracking", 40) : undefined, rejectionReason: text(form, "reason", 300), photo });
-  redirect(`${orderPath(id)}?${ok ? "guardado=1" : "error=" + encodeURIComponent("No se encontró el pedido.")}`);
+  let result: "ok" | "missing" | "badfile";
+  try {
+    result = (await updateOrderStatus(id, { status, trackingNumber: form.has("tracking") ? text(form, "tracking", 40) : undefined, rejectionReason: text(form, "reason", 300), photo })) ? "ok" : "missing";
+  } catch {
+    result = "badfile"; // El contenido real del archivo no coincide con una imagen.
+  }
+  const errors = { missing: "No se encontró el pedido.", badfile: "La foto no es una imagen válida (JPG, PNG o WebP)." };
+  redirect(`${orderPath(id)}?${result === "ok" ? "guardado=1" : "error=" + encodeURIComponent(errors[result])}`);
 }
 
 export async function confirmPaymentAction(form: FormData) {
@@ -51,8 +57,13 @@ export async function uploadInvoiceAction(form: FormData) {
   const [pdf] = files(form, "invoice");
   const invalid = !pdf ? "Elige el PDF de la factura." : uploadError(pdf, ["application/pdf"]) ? "La factura debe ser un PDF de máximo 5 MB." : null;
   if (invalid) redirect(`${orderPath(id)}?error=${encodeURIComponent(invalid)}`);
-  await attachInvoice(id, pdf);
-  redirect(`${orderPath(id)}?factura=1`);
+  let saved = true;
+  try {
+    await attachInvoice(id, pdf);
+  } catch {
+    saved = false; // El contenido real del archivo no es un PDF.
+  }
+  redirect(saved ? `${orderPath(id)}?factura=1` : `${orderPath(id)}?error=${encodeURIComponent("El archivo no es un PDF válido.")}`);
 }
 
 /* ---------- Pedido manual ---------- */
@@ -71,12 +82,17 @@ export async function createManualOrderAction(_: FormState, form: FormData): Pro
   if (shipping === null) return { error: "Revisa el costo de envío.", fieldErrors: { shipping: "Monto inválido. Usa números, p. ej. 35.00" } };
   const [proof] = files(form, "proof");
   if (proof && uploadError(proof, [...IMAGES, "application/pdf"])) return { error: "El comprobante debe ser JPG, PNG, WebP o PDF de máximo 5 MB.", fieldErrors: { proof: "Formato o tamaño no permitido." } };
-  const result = await createManualOrder(clean.data, {
-    origin: oneOf(text(form, "origin", 20), ORIGINS, "whatsapp"),
-    shipping,
-    paymentConfirmed: form.get("paymentConfirmed") === "on",
-    proof: proof ?? null,
-  });
+  let result: Awaited<ReturnType<typeof createManualOrder>>;
+  try {
+    result = await createManualOrder(clean.data, {
+      origin: oneOf(text(form, "origin", 20), ORIGINS, "whatsapp"),
+      shipping,
+      paymentConfirmed: form.get("paymentConfirmed") === "on",
+      proof: proof ?? null,
+    });
+  } catch {
+    return { error: "El comprobante no es un archivo válido (JPG, PNG, WebP o PDF).", fieldErrors: { proof: "El contenido del archivo no coincide con su formato." } };
+  }
   if (!result.ok) return { error: result.error };
   const warn = result.warnings.length ? `&aviso=${encodeURIComponent(result.warnings.join(" "))}` : "";
   redirect(`${orderPath(result.id)}?creado=1${warn}`);

@@ -220,7 +220,21 @@ export function ProductView({ product, options, style, video, delivery, children
           </div>
         </section>
 
-        <div>{buyButton("full")}</div>
+        <div className="grid gap-3">
+          {buyButton("full")}
+          {whatsappHref && (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-whatsapp bg-card font-semibold text-whatsapp transition-colors hover:bg-whatsapp hover:text-white"
+            >
+              <WhatsAppIcon aria-hidden className="size-5" />
+              Preguntar por este producto
+              <span className="sr-only"> por WhatsApp (se abre en una pestaña nueva)</span>
+            </a>
+          )}
+        </div>
 
         <section aria-labelledby="pago-titulo" className="rounded-xl border border-border bg-card p-4">
           <h2 id="pago-titulo" className="sr-only">

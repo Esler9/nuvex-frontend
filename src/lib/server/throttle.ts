@@ -16,6 +16,15 @@ export function allow(key: string, max: number, windowMs: number) {
   return entry.count <= max;
 }
 
+/**
+ * IP del cliente para los límites de intentos. El primer valor de X-Forwarded-For lo escribe el
+ * propio cliente (se puede falsificar para saltarse el límite); el último lo agrega el proxy del
+ * servidor. Se prefiere X-Real-IP, que pone el proxy.
+ */
 export async function clientIp() {
-  return ((await headers()).get("x-forwarded-for") || "local").split(",")[0].trim();
+  const h = await headers();
+  const real = h.get("x-real-ip")?.trim();
+  if (real) return real.slice(0, 64);
+  const forwarded = (h.get("x-forwarded-for") || "").split(",").map((v) => v.trim()).filter(Boolean);
+  return (forwarded.at(-1) || "local").slice(0, 64);
 }

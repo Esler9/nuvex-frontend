@@ -1,11 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { FormState, WcCategoryInput, WcProductInput } from "@/types/admin";
 import { createSession, destroySession, isAdminConfigured, requireAdmin, verifyCredentials } from "@/lib/admin/session";
 import { clearFailures, isRateLimited, registerFailure } from "@/lib/admin/rate-limit";
+import { clientIp } from "@/lib/server/throttle";
 import {
   AdminApiError,
   createCategory,
@@ -33,7 +33,7 @@ function refreshStorefront() {
 
 export async function loginAction(_: FormState, form: FormData): Promise<FormState> {
   if (!isAdminConfigured()) return { error: "El panel no está configurado en el servidor." };
-  const ip = ((await headers()).get("x-forwarded-for") || "local").split(",")[0].trim();
+  const ip = await clientIp();
   if (isRateLimited(ip)) return { error: "Demasiados intentos. Espera 15 minutos e intenta de nuevo." };
 
   const email = text(form, "email", 200);

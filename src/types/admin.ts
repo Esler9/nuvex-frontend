@@ -64,4 +64,4 @@ export type WcCategoryInput = {
 };
 
 /** Estado que devuelven las Server Actions de los formularios del panel. */
-export type FormState = { error?: string; fieldErrors?: Record<string, string> } | undefined;
+export type FormState = { error?: string; fieldErrors?: Record<string, string>; success?: string } | undefined;

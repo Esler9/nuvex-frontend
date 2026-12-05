@@ -17,7 +17,8 @@ export const isDemoCatalog = !/^https?:\/\//.test(commerce);
 async function request<T>(url: string): Promise<T | null> {
   if (!url.startsWith("https://") && !url.startsWith("http://")) return null;
   try {
-    const response = await fetch(url, { next: { revalidate: 300 }, headers: { Accept: "application/json" } });
+    // Etiqueta "woo": el plugin de WordPress la invalida al cambiar productos (ver /api/revalidate).
+    const response = await fetch(url, { next: { revalidate: 300, tags: ["woo"] }, headers: { Accept: "application/json" } });
     if (!response.ok) {
       console.error("Headless API status", response.status);
       return null;

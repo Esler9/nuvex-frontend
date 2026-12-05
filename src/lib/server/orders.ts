@@ -3,6 +3,7 @@ import type { BillingData, OrderLine, OrderOrigin, OrderStatus, PaymentData, Shi
 import type { Promotion, StoreSettings } from "@/types/promotions";
 import { dpiError, EMAIL_FORMAT, newOrderNumber, nitError, normalizeNit, orderTotals, requiresNit } from "@/lib/checkout";
 import { guatemala } from "@/lib/guatemala";
+import { siteConfig } from "@/lib/site-config";
 import { cartPromotion } from "@/lib/promotions";
 import { logEmail, mutate, newToken, normalizeEmail, read, tokenMatches, toPublicOrder, type StoredOrder } from "@/lib/server/db";
 
@@ -133,7 +134,10 @@ export async function placeWebOrder(data: OrderInput, extras: WebOrderExtras) {
       d.promotions,
       Boolean(accountEmail),
     );
-    const couponValue = extras.coupon && accountEmail ? Math.min(Math.max(Math.floor(extras.coupon.value), 0), 1e7) : 0;
+    // Las cuentas de demostración viven en el navegador, así que el cupón no se puede comprobar aquí:
+    // se limita al mayor cupón que permiten los Puntos NUVEX (bloque más grande × valor del punto).
+    const maxCoupon = Math.max(...siteConfig.points.redeemBlocks) * siteConfig.points.pointValue;
+    const couponValue = extras.coupon && accountEmail ? Math.min(Math.max(Math.floor(extras.coupon.value), 0), maxCoupon) : 0;
     const t = orderTotals(subtotal, couponValue, promo.discount);
     if (requiresNit(t.total, d.settings.cfLimit) && !data.billing.nit) return { ok: false as const, error: "Esta compra requiere factura con NIT." };
     const order = buildOrder(
