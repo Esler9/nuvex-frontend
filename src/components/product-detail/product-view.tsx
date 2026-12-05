@@ -16,7 +16,7 @@ import { ComboThumbs } from "@/components/combo-thumbs";
 import { formatMoney } from "@/lib/format";
 import { PromoPrice } from "@/components/promo-price";
 import { brandName, priceInCents, ratingInfo, stockInfo } from "@/lib/product-meta";
-import { siteConfig, whatsappLink } from "@/lib/site-config";
+import { siteConfig, whatsappButtonLink, whatsappLink } from "@/lib/site-config";
 
 type Props = {
   product: Product;
@@ -62,7 +62,7 @@ export function ProductView({ product, options, style, video, delivery, children
   const brand = brandName(product);
   const white = style === 1;
   const skuText = sku ? ` (SKU ${sku})` : "";
-  const whatsappHref = whatsappLink(`Hola, me interesa el producto ${displayName}${skuText}`);
+  const whatsappHref = whatsappButtonLink(`Hola, me interesa el producto ${displayName}${skuText}`);
   const notifyHref = whatsappLink(`Hola, avísenme cuando haya existencia de ${displayName}${skuText}.`);
 
   const threshold = siteConfig.freeShippingThreshold;

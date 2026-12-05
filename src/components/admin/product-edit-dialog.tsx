@@ -3,30 +3,46 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink, Pencil, X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { loadProductForEditAction, type ProductEditData } from "@/app/admin/actions";
 import { Alert } from "@/components/admin/fields";
 import { ProductForm } from "@/components/admin/product-form";
 
 /**
- * Nombre del producto en la lista + botón "Editar": abre el formulario en un modal sin salir de la
- * lista. Al guardar, el modal se cierra y la lista se actualiza.
+ * Modal de edición, uno solo para toda la lista. Lo abre cualquier botón con
+ * data-edit-product="<id>" y data-edit-name="<nombre>". Al guardar se cierra y la lista se actualiza.
  */
-export function ProductEditTrigger({ id, name }: { id: number; name: string }) {
+export function ProductEditDialog() {
   const ref = useRef<HTMLDialogElement>(null);
+  const [target, setTarget] = useState<{ id: number; name: string }>({ id: 0, name: "" });
+  const { id, name } = target;
   const router = useRouter();
   const [data, setData] = useState<ProductEditData | null>(null);
   const [loading, startLoading] = useTransition();
   const [saved, setSaved] = useState(false);
   const [dirty, setDirty] = useState(false);
 
-  function open() {
+  const open = useCallback((next: { id: number; name: string }) => {
+    setTarget(next);
     setSaved(false);
     setDirty(false);
     setData(null);
     ref.current?.showModal();
-    startLoading(async () => setData(await loadProductForEditAction(id)));
-  }
+    startLoading(async () => setData(await loadProductForEditAction(next.id)));
+  }, []);
+
+  // Delegación: un solo escucha para todos los botones "Editar" de la lista.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-edit-product]");
+      const productId = Number(el?.dataset.editProduct);
+      if (!el || !Number.isInteger(productId) || productId < 1) return;
+      e.preventDefault();
+      open({ id: productId, name: el.dataset.editName ?? "" });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [open]);
 
   /** Cierra pidiendo confirmación si hay cambios sin guardar. */
   const close = useCallback(() => {
@@ -55,16 +71,9 @@ export function ProductEditTrigger({ id, name }: { id: number; name: string }) {
 
   return (
     <>
-      <button type="button" onClick={open} className="text-left font-medium text-foreground hover:text-primary-strong hover:underline">
-        {name || "(sin nombre)"}
-      </button>
-      <button type="button" onClick={open} aria-label={`Editar ${name}`} className="ml-2 inline-flex size-8 items-center justify-center rounded-lg align-middle text-muted hover:bg-primary-soft hover:text-primary-strong">
-        <Pencil aria-hidden className="size-4" />
-      </button>
-
       <dialog
         ref={ref}
-        aria-labelledby={`editar-${id}`}
+        aria-labelledby="editar-producto-titulo"
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
@@ -73,7 +82,7 @@ export function ProductEditTrigger({ id, name }: { id: number; name: string }) {
         <div className="flex max-h-[inherit] flex-col">
           <header className="flex items-center justify-between gap-3 border-b border-border bg-card py-2 pl-5 pr-2">
             <div className="min-w-0">
-              <h2 id={`editar-${id}`} className="truncate text-lg font-bold">
+              <h2 id="editar-producto-titulo" className="truncate text-lg font-bold">
                 Editar producto
               </h2>
               <p className="truncate text-xs text-muted">{name}</p>

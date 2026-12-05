@@ -209,3 +209,12 @@ export function whatsappLink(message?: string) {
   const text = message ? `?text=${encodeURIComponent(message)}` : "";
   return `https://wa.me/${siteConfig.whatsappNumber}${text}`;
 }
+
+/**
+ * Para los botones de WhatsApp que siempre se muestran (flotante y "Preguntar por este producto").
+ * Con número configurado abre el chat de la tienda; sin número, WhatsApp abre el mensaje ya escrito
+ * y la persona elige el chat. Configura NEXT_PUBLIC_WHATSAPP_NUMBER para que llegue a la tienda.
+ */
+export function whatsappButtonLink(message: string) {
+  return whatsappLink(message) ?? `https://wa.me/?text=${encodeURIComponent(message)}`;
+}

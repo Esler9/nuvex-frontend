@@ -1,13 +1,12 @@
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
-import { whatsappLink } from "@/lib/site-config";
+import { whatsappButtonLink } from "@/lib/site-config";
 
 /**
  * Botón flotante de WhatsApp abajo a la derecha. Se oculta en la página de producto, que ya tiene
- * sus propios botones de WhatsApp (ver .wa-float en globals.css). Sin número configurado no se muestra.
+ * sus propios botones de WhatsApp (ver .wa-float en globals.css). Se muestra siempre (ver whatsappButtonLink).
  */
 export function WhatsAppFloat() {
-  const href = whatsappLink("Hola, quiero información sobre sus productos.");
-  if (!href) return null;
+  const href = whatsappButtonLink("Hola, quiero información sobre sus productos.");
   return (
     <a
       href={href}

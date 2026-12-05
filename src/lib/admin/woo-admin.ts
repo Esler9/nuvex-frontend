@@ -1,5 +1,5 @@
 import "server-only";
-import type { Paginated, WcAdminCategory, WcAdminProduct, WcCategoryInput, WcImage, WcProductInput, WcStatus } from "@/types/admin";
+import type { Paginated, WcAdminCategory, WcAdminProduct, WcCategoryInput, WcImage, WcProductInput, WcStatus, WcStockStatus } from "@/types/admin";
 
 const origin = (process.env.WOOCOMMERCE_URL || process.env.WORDPRESS_URL || "").replace(/\/$/, "");
 const wcBase = origin + "/wp-json/wc/v3";
@@ -68,7 +68,7 @@ async function wc<T>(path: string, init: { method?: string; body?: unknown; quer
 
 /* ---------- Productos ---------- */
 
-export type ProductListQuery = { page?: number; search?: string; status?: WcStatus | "any"; category?: number };
+export type ProductListQuery = { page?: number; search?: string; status?: WcStatus | "any"; category?: number; stockStatus?: WcStockStatus };
 
 export async function listProducts(q: ProductListQuery = {}): Promise<Paginated<WcAdminProduct>> {
   const query: Record<string, string> = {
@@ -80,8 +80,21 @@ export async function listProducts(q: ProductListQuery = {}): Promise<Paginated<
   };
   if (q.search) query.search = q.search.slice(0, 100);
   if (q.category) query.category = String(q.category);
+  if (q.stockStatus) query.stock_status = q.stockStatus;
   const { data, total, totalPages } = await wc<WcAdminProduct[]>("/products", { query });
   return { items: data, total, totalPages };
+}
+
+/** Conteos para las tarjetas de resumen (cada consulta pide 1 producto y lee el total). */
+export async function productStats() {
+  const count = async (query: Record<string, string>) => (await wc<WcAdminProduct[]>("/products", { query: { per_page: "1", ...query } })).total;
+  const [all, published, drafts, outOfStock] = await Promise.all([
+    count({ status: "any" }),
+    count({ status: "publish" }),
+    count({ status: "draft" }),
+    count({ status: "any", stock_status: "outofstock" }),
+  ]);
+  return { all, published, drafts, outOfStock };
 }
 
 export async function getProduct(id: number) {
